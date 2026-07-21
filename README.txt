@@ -1,9 +1,9 @@
 # Yocto 
-## Environnement de developpement
-Ouvrir le dossier dans VS Code puis "Dev Containers: Reopen in Container" (voir .devcontainer/).
-Les commandes `make` s'exécutent ensuite dans le devcontainer.
+## Development environment
+Open the folder in VS Code, then run "Dev Containers: Reopen in Container" (see .devcontainer/).
+The `make` commands are then run inside the devcontainer.
 
-Puis déplacer vous dans le repertoire de yocto (binaire/yocto) pour executer les différentes commandes
+Then move to the yocto directory (binaire/yocto) to run the various commands.
 
 ## Info
 
@@ -25,161 +25,161 @@ meta-mender-community :
 meta-lts-mixins :
 `git clone https://git.yoctoproject.org/meta-lts-mixins --branch scarthgap/u-boot --single-branch`
 
-source du fichier yocto (poky)
-deux dossiers de build possible (builds/build-rpi ou builds/build-qemu) 
+Source the yocto environment (poky).
+Two build folders are possible (builds/build-rpi or builds/build-qemu)
 ```
 source layers/poky/oe-init-build-env builds/build-rpi/
 ```
 
-ajout d'une nouvelle layer
+Add a new layer
 ```
-# etre dans le dossier de build
+# be in the build folder
 bitbake add-layer ../../layers/<layer-name>
 ```
 
 
-compile image in docker
+Compile the image in the devcontainer
 ```
 bitbake robot-image
 ```
 
-generate sdk in docker
+Generate the SDK in the devcontainer
 ```
 bitbake -c populate_sdk robot-image
 ```
 
-launch qemu in docker 
+Launch qemu in the devcontainer
 ```
   cd ${build_folder}
   runqemu slirp no graphic
 ```
 
-quit an qemu application 
-Ctr + A puis X 
+Quit a qemu application
+Ctrl + A then X
 
-flash une image
-localisation : build-rpi/tmp/deploy/images/raspberrypi3-64-robot/core-image-minimal-raspberrypi3-64.wic.bz2
-commande pour flash :
+Flash an image
+Location: build-rpi/tmp/deploy/images/raspberrypi3-64-robot/core-image-minimal-raspberrypi3-64.wic.bz2
+Flash command:
 ```
 sudo -s
-lsblk => permet de savoir où est le device
-umount "emplacement du device" => exemple : sudo umount /dev/sda?
-bzcat "nom de l'image" > "emplacement du device"
+lsblk => find out where the device is
+umount "device location" => example: sudo umount /dev/sda?
+bzcat "image name" > "device location"
 sudo dd if="builds/build-rpi/tmp/deploy/images/raspberrypi3-64-robot/robot-image-raspberrypi3-64.rootfs.wic" of="/dev/sdc" status=progress
 ```
 
-## Configuration Mender (OTA Updates)
+## Mender configuration (OTA updates)
 
-### Qu'est-ce que Mender ?
-Mender est un système de mise à jour Over-The-Air (OTA) open-source pour les systèmes embarqués Linux. Il permet de :
-- Déployer des mises à jour à distance de manière sécurisée
-- Effectuer un rollback automatique en cas d'échec
-- Gérer des flottes de dispositifs
-- Suivre l'état des déploiements
+### What is Mender?
+Mender is an open-source Over-The-Air (OTA) update system for embedded Linux. It allows you to:
+- Securely deploy updates remotely
+- Automatically roll back on failure
+- Manage fleets of devices
+- Track the status of deployments
 
-### Architecture Mender
-Mender utilise un système à double partition (A/B):
-- Partition A : Système actif
-- Partition B : Partition de sauvegarde pour les mises à jour
-- En cas d'échec, le système peut redémarrer sur l'ancienne partition
+### Mender architecture
+Mender uses a dual-partition (A/B) system:
+- Partition A: active system
+- Partition B: backup partition used for updates
+- On failure, the system can reboot on the previous partition
 
-### Étapes d'intégration réalisées
+### Integration steps done
 
-1. **Ajout des layers Mender dans bblayers.conf**
-   - `meta-mender-core` : Fonctionnalités principales de Mender
-   - `meta-mender-raspberrypi` : Support spécifique pour Raspberry Pi
+1. **Add the Mender layers in bblayers.conf**
+   - `meta-mender-core`: core Mender features
+   - `meta-mender-raspberrypi`: Raspberry Pi specific support
 
-2. **Configuration dans local.conf**
-   Les variables suivantes ont été ajoutées :
-   - `INHERIT += "mender-full"` : Active toutes les fonctionnalités Mender
-   - `MENDER_ARTIFACT_NAME` : Version de l'artefact (à incrémenter pour chaque nouvelle release)
-   - `MENDER_DEVICE_TYPE` : Type de dispositif (raspberrypi3-64)
-   - `MENDER_STORAGE_TOTAL_SIZE_MB` : Taille totale de la carte SD (128GB)
-   - `MENDER_BOOT_PART_SIZE_MB` : Taille de la partition boot (256MB)
-   - `MENDER_DATA_PART_SIZE_MB` : Taille de la partition data (20GB)
-   - `RPI_USE_U_BOOT = "1"` : Active U-Boot (bootloader nécessaire pour Mender)
-   - `IMAGE_FSTYPES` : Génère une image mender-sdimg au lieu de rpi-sdimg
+2. **Configuration in local.conf**
+   The following variables were added:
+   - `INHERIT += "mender-full"`: enables all Mender features
+   - `MENDER_ARTIFACT_NAME`: artifact version (to increment for each new release)
+   - `MENDER_DEVICE_TYPE`: device type (raspberrypi3-64)
+   - `MENDER_STORAGE_TOTAL_SIZE_MB`: total size of the SD card (128GB)
+   - `MENDER_BOOT_PART_SIZE_MB`: size of the boot partition (256MB)
+   - `MENDER_DATA_PART_SIZE_MB`: size of the data partition (20GB)
+   - `RPI_USE_U_BOOT = "1"`: enables U-Boot (bootloader required by Mender)
+   - `IMAGE_FSTYPES`: generates a mender-sdimg image instead of rpi-sdimg
 
-### Build avec Mender
+### Build with Mender
 
-Compiler l'image avec Mender :
+Build the image with Mender:
 ```bash
 source layers/poky/oe-init-build-env builds/build-rpi/
 bitbake robot-image
 ```
 
-Les images générées se trouvent dans :
-- `builds/build-rpi/tmp/deploy/images/raspberrypi3-64/robot-image-raspberrypi3-64.mender-sdimg` (image SD avec Mender)
-- `builds/build-rpi/tmp/deploy/images/raspberrypi3-64/robot-image-raspberrypi3-64.mender` (artefact pour OTA)
+The generated images are located in:
+- `builds/build-rpi/tmp/deploy/images/raspberrypi3-64/robot-image-raspberrypi3-64.mender-sdimg` (SD image with Mender)
+- `builds/build-rpi/tmp/deploy/images/raspberrypi3-64/robot-image-raspberrypi3-64.mender` (artifact for OTA)
 
-### Flash l'image Mender sur la carte SD
+### Flash the Mender image on the SD card
 
 ```bash
 sudo -s
-lsblk  # identifier le device (ex: /dev/sdc)
-umount /dev/sdc*  # démonter toutes les partitions
+lsblk  # identify the device (e.g. /dev/sdc)
+umount /dev/sdc*  # unmount all partitions
 sudo dd if=builds/build-rpi/tmp/deploy/images/raspberrypi3-64-robot/robot-image-raspberrypi3-64.sdimg of=/dev/sda bs=1G status=progress && sync
 ```
 
-### Déploiement OTA avec Mender
+### OTA deployment with Mender
 
-#### Option 1 : Mender Server hébergé (hosted.mender.io)
+#### Option 1: hosted Mender Server (hosted.mender.io)
 
-1. Créer un compte sur https://hosted.mender.io
-2. Obtenir le Tenant Token depuis la console Mender
-3. Modifier dans `layers/robot/config/local.conf` :
+1. Create an account on https://hosted.mender.io
+2. Get the Tenant Token from the Mender console
+3. Edit `layers/robot/config/local.conf`:
 ```
 MENDER_SERVER_URL = "https://hosted.mender.io"
-MENDER_TENANT_TOKEN = "votre-token-ici"
+MENDER_TENANT_TOKEN = "your-token-here"
 ```
-4. Rebuild l'image
-5. Déployer l'artefact `.mender` via l'interface web Mender
+4. Rebuild the image
+5. Deploy the `.mender` artifact through the Mender web interface
 
-#### Option 2 : Serveur Mender local
+#### Option 2: local Mender server
 
-1. Installer Mender Server localement (Docker):
+1. Install Mender Server locally (Docker):
 ```bash
 git clone https://github.com/mendersoftware/mender-server.git
 cd mender-server
 ./run up -d
 ```
-2. Configurer dans local.conf :
+2. Configure in local.conf:
 ```
 MENDER_SERVER_URL = "https://your-server-ip"
 ```
 
-#### Option 3 : Mode Standalone (sans serveur)
+#### Option 3: standalone mode (no server)
 
-Pour tester localement sans serveur Mender :
-1. Copier l'artefact `.mender` sur le device
-2. Exécuter sur le Raspberry Pi :
+To test locally without a Mender server:
+1. Copy the `.mender` artifact to the device
+2. Run on the Raspberry Pi:
 ```bash
 mender-update install robot-image-raspberrypi3-64-1.0.0.mender
 reboot
 ```
 
-### Incrémenter la version pour une mise à jour
+### Increment the version for an update
 
-Avant chaque nouveau build OTA, modifier dans `local.conf` :
+Before each new OTA build, edit `local.conf`:
 ```
-MENDER_ARTIFACT_NAME = "robot-image-1.0.1"  # Incrémenter la version
+MENDER_ARTIFACT_NAME = "robot-image-1.0.1"  # Increment the version
 ```
 
-### Vérification sur le device
+### Check on the device
 
-Une fois démarré, vérifier le statut Mender :
+Once booted, check the Mender status:
 ```bash
-mender show-artifact  # Affiche la version installée
-mender -version       # Version du client Mender
+mender show-artifact  # Shows the installed version
+mender -version       # Mender client version
 ```
 
-### Structure des partitions avec Mender
+### Partition layout with Mender
 
-Avec Mender, la carte SD aura la structure suivante :
-- `/dev/mmcblk0p1` : Partition boot (256MB)
-- `/dev/mmcblk0p2` : Partition rootfs A (système actif)
-- `/dev/mmcblk0p3` : Partition rootfs B (mise à jour)
-- `/dev/mmcblk0p4` : Partition data (données persistantes)
+With Mender, the SD card has the following layout:
+- `/dev/mmcblk0p1`: boot partition (256MB)
+- `/dev/mmcblk0p2`: rootfs A partition (active system)
+- `/dev/mmcblk0p3`: rootfs B partition (update)
+- `/dev/mmcblk0p4`: data partition (persistent data)
 
 
 bitbake robot-image -cdo_populate_sdk -Snone
