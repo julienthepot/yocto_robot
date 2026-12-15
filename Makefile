@@ -8,13 +8,13 @@ name_file_mender_souris := souris-image-raspberrypi0-w-robot.mender
 path_sd := /dev/sda
 
 build:
-	docker compose run --remove-orphans robot_yocto_dev bash -c "source layers/poky/oe-init-build-env builds/build-rpi/ && bitbake robot-image"
+	bash -c "source layers/poky/oe-init-build-env builds/build-rpi/ && bitbake robot-image"
 
 build/souris:
-	docker compose run --remove-orphans robot_yocto_dev bash -c "source layers/poky/oe-init-build-env builds/build-souris/ && bitbake souris-image"
+	bash -c "source layers/poky/oe-init-build-env builds/build-souris/ && bitbake souris-image"
 
 clean:
-	docker compose run --remove-orphans robot_yocto_dev bash -c "source layers/poky/oe-init-build-env builds/build-rpi/ && bitbake -c clean robot-image"
+	bash -c "source layers/poky/oe-init-build-env builds/build-rpi/ && bitbake -c clean robot-image"
 
 flash:
 	dd if=$(path_build_robot)/$(name_sdimg_robot) of=$(path_sd) bs=100M status=progress

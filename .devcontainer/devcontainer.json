@@ -1,0 +1,23 @@
+{
+  "name": "yocto_robot",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/yocto_robot,type=bind",
+  "workspaceFolder": "/workspace/yocto_robot",
+  "remoteUser": "worker",
+  "updateRemoteUserUID": true,
+  "containerEnv": {
+    "LANG": "en_US.UTF-8"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.makefile-tools",
+        "ms-python.python",
+        "bitbake.bitbake"
+      ]
+    }
+  }
+}

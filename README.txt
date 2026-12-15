@@ -1,13 +1,7 @@
 # Yocto 
-## Build
-```
-docker compose build robot_yocto_dev
-```
-
-## Launch l'environnement de developpement dans le docker
-```
-docker compose run robot_yocto_dev
-```
+## Environnement de developpement
+Ouvrir le dossier dans VS Code puis "Dev Containers: Reopen in Container" (voir .devcontainer/).
+Les commandes `make` s'exécutent ensuite dans le devcontainer.
 
 Puis déplacer vous dans le repertoire de yocto (binaire/yocto) pour executer les différentes commandes
 
